@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disk Scheduling Visualizer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Disk Scheduling Visualizer</h1>
+        <p class="tagline">
+          Explore how FCFS, SSTF, SCAN, C-SCAN, LOOK, and C-LOOK traverse the disk one request at a time.
+        </p>
+      </div>
+      <nav class="header-nav">
+        <a href="theory.html" class="nav-link">Theory</a>
+      </nav>
+    </header>
+
+    <main class="app-shell">
+      <section class="stage-card">
+        <div class="canvas-wrapper">
+          <canvas id="diskCanvas" aria-label="Disk scheduling animation"></canvas>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch legend-head"></span>Head Position</span>
+          <span class="legend-item"><span class="legend-swatch legend-served"></span>Serviced Request</span>
+          <span class="legend-item"><span class="legend-swatch legend-pending"></span>Pending Request</span>
+          <span class="legend-item"><span class="legend-swatch legend-target"></span>Next Target</span>
+          <span class="legend-item"><span class="legend-swatch legend-jump"></span>Jump (C-SCAN / C-LOOK)</span>
+        </div>
+      </section>
+
+      <section class="panel-grid panel-grid--primary">
+        <article class="panel panel--configuration">
+          <h2>Configuration</h2>
+          <p class="panel-intro">
+            Set up the request queue and algorithm, then apply the settings to rebuild the simulation trace.
+          </p>
+          <form id="configForm" autocomplete="off">
+            <label class="field">
+              <span>Request Queue</span>
+              <input
+                id="requestInput"
+                name="requestInput"
+                type="text"
+                placeholder="e.g., 98, 183, 37, 122, 14, 124, 65, 67"
+              />
+              <small>Comma or space separated track numbers</small>
+            </label>
+
+            <label class="field">
+              <span>Initial Head Position</span>
+              <input id="headInput" name="headInput" type="number" min="0" step="1" />
+            </label>
+
+            <label class="field">
+              <span>Maximum Track</span>
+              <input id="maxTrackInput" name="maxTrackInput" type="number" min="1" step="1" />
+            </label>
+
+            <label class="field">
+              <span>Algorithm</span>
+              <select id="algorithmSelect" name="algorithmSelect">
+                <option value="FCFS">FCFS (First-Come, First-Served)</option>
+                <option value="SSTF">SSTF (Shortest Seek Time First)</option>
+                <option value="SCAN">SCAN (Elevator)</option>
+                <option value="CSCAN">C-SCAN (Circular SCAN)</option>
+                <option value="LOOK">LOOK</option>
+                <option value="CLOOK">C-LOOK</option>
+              </select>
+              <small>Select a SCAN-style algorithm to enable direction controls.</small>
+            </label>
+
+            <fieldset id="directionControls" class="field field-inline">
+              <legend>Initial Direction</legend>
+              <label>
+                <input type="radio" name="direction" value="left" />
+                Towards Track 0
+              </label>
+              <label>
+                <input type="radio" name="direction" value="right" />
+                Towards Max Track
+              </label>
+            </fieldset>
+
+            <div class="buttons-row">
+              <button type="submit" id="applyBtn" class="primary">Apply Settings</button>
+              <button type="button" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="buttons-row controls-row">
+              <button type="button" id="stepBackBtn">Step Back</button>
+              <button type="button" id="playBtn" class="primary">Play</button>
+              <button type="button" id="pauseBtn">Pause</button>
+              <button type="button" id="stepForwardBtn">Step Forward</button>
+            </div>
+
+            <label class="field slider-field">
+              <span>Animation Speed</span>
+              <input id="speedSlider" type="range" min="0.25" max="3" step="0.25" value="1" />
+              <output id="speedDisplay" for="speedSlider">1.00&times;</output>
+            </label>
+
+            <div class="export-row">
+              <button type="button" id="screenshotBtn">Save Screenshot</button>
+              <button type="button" id="traceBtn">Download Trace</button>
+            </div>
+
+            <p id="statusMessage" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="panel panel--statistics">
+          <h2>Statistics</h2>
+          <p class="panel-intro">Track the head position, cumulative movement, and step progress as you explore the schedule.</p>
+          <div class="stats-grid">
+            <div>
+              <span class="label">Current Head</span>
+              <span id="statHead">0</span>
+            </div>
+            <div>
+              <span class="label">Current Movement</span>
+              <span id="statTotal">0</span>
+            </div>
+            <div>
+              <span class="label">Final Movement</span>
+              <span id="statFinal">0</span>
+            </div>
+            <div>
+              <span class="label">Step</span>
+              <span id="statStep">0 / 0</span>
+            </div>
+          </div>
+          <div class="order-block">
+            <h3>Order of Service</h3>
+            <p id="orderSequence">&mdash;</p>
+          </div>
+          <div class="order-block">
+            <h3>Upcoming Step</h3>
+            <p id="nextStep">&mdash;</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel panel--log" aria-labelledby="executionLogTitle">
+        <h2 id="executionLogTitle">Execution Log</h2>
+        <p class="panel-intro">Follow each movement of the disk head. Completed steps highlight in blue; the next step stays outlined.</p>
+        <ol id="executionLog" class="execution-log" aria-live="polite"></ol>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Runs entirely in your browser. No server required.</span>
+    </footer>
+
+    <script src="main.js" defer></script>
+  </body>
+</html>

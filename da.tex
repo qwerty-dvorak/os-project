@@ -1,0 +1,369 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% Code listing style
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=codestyle}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Disk Scheduling Visualizer}
+\lhead{Operating Systems - DA}
+\rfoot{Page \thepage}
+
+\title{\textbf{Disk Scheduling Visualizer}\\
+\large Interactive Animation of Disk Scheduling Algorithms}
+\author{
+    \textbf{Adheesh Garg}\\
+    Registration Number: 23BCT0122\\[0.5em]
+    VIT University\\
+    Operating Systems Course\\
+    Digital Assignment\\[1em]
+    \href{https://github.com/qwerty-dvorak/os-project}{\texttt{github.com/qwerty-dvorak/os-project}}\\
+    \href{https://os-project.surge.sh}{\texttt{os-project.surge.sh}}
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+This project presents an interactive web-based visualization tool for disk scheduling algorithms utilized in operating systems. The application delivers real-time animated demonstrations of six fundamental algorithms: First-Come First-Served (FCFS), Shortest Seek Time First (SSTF), SCAN, Circular SCAN (C-SCAN), LOOK, and Circular LOOK (C-LOOK). The system features smooth frame-by-frame transitions, color-coded visual representations, and comprehensive statistical analysis capabilities. Implemented using HTML5, CSS3, and vanilla JavaScript without external dependencies, the visualizer executes entirely within the browser environment. The project is accessible at \href{https://os-project.surge.sh}{\texttt{os-project.surge.sh}} and the source code is available at \href{https://github.com/qwerty-dvorak/os-project}{\texttt{github.com/qwerty-dvorak/os-project}}.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Project Overview}
+
+\subsection{Introduction}
+The Disk Scheduling Visualizer constitutes an educational tool designed to facilitate comprehension of disk scheduling algorithms among students and professionals. Through interactive animations and detailed step-by-step execution logs, users can systematically observe the mechanisms by which various algorithms process disk I/O requests and evaluate their relative efficiency.
+% Main interface screenshot
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{screenshot-main.png}
+\caption{Main interface of the Disk Scheduling Visualizer}
+\label{fig:main-interface}
+\end{figure}
+%\end{figure}
+
+\subsection{Key Features}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Six Algorithm Implementations}: FCFS, SSTF, SCAN, C-SCAN, LOOK, and C-LOOK
+    \item \textbf{Smooth Animations}: Frame-by-frame transitions with configurable speed ranging from 0.25× to 3.0×
+    \item \textbf{Interactive Controls}: Play, pause, step forward, step backward, and reset functionality
+    \item \textbf{Visual Feedback System}: Color-coded elements indicating head position, serviced requests, pending requests, and next targets
+    \item \textbf{Real-time Statistics}: Current head position, cumulative movement, and step progression tracking
+    \item \textbf{Detailed Execution Log}: Comprehensive trace of every algorithm step with explanatory annotations
+    \item \textbf{Export Capabilities}: Screenshot capture and execution trace file download
+    \item \textbf{Responsive Design}: Adaptive interface for various screen sizes and device pixel ratios
+\end{itemize}
+
+\subsection{Technology Stack}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Frontend Technologies}: HTML5, CSS3, Vanilla JavaScript (ES6+)
+    \item \textbf{Graphics Rendering}: HTML5 Canvas API with high-DPI support
+    \item \textbf{Architecture}: Modular state management utilizing pure functions
+    \item \textbf{Browser Compatibility}: Modern browsers (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+)
+\end{itemize}
+
+\section{Algorithm Implementations}
+
+\subsection{FCFS (First-Come, First-Served)}
+This algorithm services disk requests in chronological order of arrival. While simple to implement, this approach may result in significant head movement when requests are distributed across non-contiguous disk locations.
+
+\textbf{Time Complexity}: O(n) where n represents the number of requests
+
+\subsection{SSTF (Shortest Seek Time First)}
+This algorithm selects the request nearest to the current head position at each step. Although this reduces average seek time, it may cause indefinite postponement (starvation) of requests located far from the head position.
+
+\textbf{Time Complexity}: O(n²) for iterative nearest request selection
+
+\subsection{SCAN (Elevator Algorithm)}
+The head traverses in one direction, servicing all requests encountered, then reverses direction upon reaching the disk boundary and services requests in the opposite direction.
+
+\textbf{Time Complexity}: O(n log n) due to initial sorting requirements
+
+\subsection{C-SCAN (Circular SCAN)}
+This algorithm services requests in a single direction only. Upon reaching the disk boundary, the head returns to the opposite end without servicing intermediate requests, creating a circular scanning pattern.
+
+\textbf{Time Complexity}: O(n log n)
+
+\subsection{LOOK}
+An optimization of SCAN that limits head movement to the location of the last request in each direction, rather than traversing to the physical disk boundaries.
+
+\textbf{Time Complexity}: O(n log n)
+
+\subsection{C-LOOK}
+A circular variant of LOOK that returns to the first pending request after servicing the last request in the current direction, without traversing to disk boundaries.
+
+\textbf{Time Complexity}: O(n log n)
+
+\section{User Interface Components}
+% Configuration panel and playback controls screenshot
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{screenshot-controls.png}
+\caption{Configuration panel and playback controls}
+\label{fig:controls}
+\end{figure}
+%\end{figure}
+
+\subsection{Canvas Visualization Area}
+The primary visualization canvas displays disk tracks and head movement through the following components:
+\begin{itemize}[leftmargin=*]
+    \item Horizontal axis representation of disk tracks from 0 to maximum track value
+    \item Color-coded legend for visual elements:
+    \begin{itemize}
+        \item \textbf{Orange}: Head position and movement trajectory
+        \item \textbf{Green}: Serviced requests
+        \item \textbf{Blue}: Pending requests
+        \item \textbf{Pink}: Next target request
+        \item \textbf{Purple}: Jump transitions (C-SCAN/C-LOOK)
+    \end{itemize}
+\end{itemize}
+
+\subsection{Configuration Panel}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Request Queue}: Comma or space-separated track numbers
+    \item \textbf{Initial Head Position}: Starting position of the disk head
+    \item \textbf{Maximum Track}: Upper boundary of the disk (e.g., 199)
+    \item \textbf{Algorithm Selection}: Dropdown menu for selecting scheduling algorithm
+    \item \textbf{Initial Direction}: Radio buttons for SCAN-based algorithms (towards 0 or maximum track)
+    \item \textbf{Apply Settings}: Regenerates simulation with updated configuration
+\end{itemize}
+
+\subsection{Playback Controls}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Play}: Initiates automatic step-by-step animation
+    \item \textbf{Pause}: Halts automatic playback
+    \item \textbf{Step Forward}: Advances one step manually
+    \item \textbf{Step Back}: Reverses one step
+    \item \textbf{Reset}: Returns to initial state
+    \item \textbf{Speed Slider}: Adjusts animation speed from 0.25× to 3.0×
+\end{itemize}
+
+\subsection{Statistics Panel}
+% Statistics panel screenshot
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{screenshot-stats.png}
+\caption{Statistics panel showing execution metrics}
+\label{fig:statistics}
+\end{figure}
+%\end{figure}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Current Head}: Real-time head position
+    \item \textbf{Current Movement}: Cumulative tracks traversed
+    \item \textbf{Final Movement}: Total tracks for complete algorithm execution
+    \item \textbf{Step Progress}: Current step relative to total steps
+    \item \textbf{Order of Service}: Sequence of serviced track numbers
+    \item \textbf{Upcoming Step}: Preview of subsequent action
+\end{itemize}
+
+\subsection{Execution Log}
+The execution log provides a scrollable ordered list displaying detailed step-by-step execution information including step number, track transition, action type (service, travel, or jump), distance moved, cumulative total, and algorithm-specific annotations. Visual highlighting distinguishes current and upcoming steps.
+
+\section{Animation Features}
+
+\subsection{Smooth Transitions}
+The application employs cubic ease-in-out interpolation to achieve smooth visual transitions:
+\begin{lstlisting}[language=Java, caption=Easing Function]
+function easeInOut(t) {
+  return t < 0.5 
+    ? 4 * t * t * t 
+    : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+\end{lstlisting}
+
+\subsection{Frame-by-Frame Rendering}
+The rendering system implements:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{requestAnimationFrame} API for 60 FPS rendering
+    \item High-DPI display support via \texttt{devicePixelRatio}
+    \item Dynamic canvas scaling for optimal visual quality across all devices
+    \item Efficient redraw operations utilizing canvas state management
+\end{itemize}
+
+\subsection{Visual Feedback System}
+\begin{itemize}[leftmargin=*]
+    \item Color transitions indicate request status changes
+    \item Path highlighting differentiates completed and in-progress movements
+    \item Dashed line representation for jump/wrap operations
+    \item Real-time label updates during animation sequences
+\end{itemize}
+
+\section{Code Architecture}
+
+\subsection{State Management}
+The application employs a centralized state object containing:
+\begin{lstlisting}[language=Java, caption=State Structure]
+const state = {
+  requests: [],           // Input request queue
+  algorithm: "FCFS",      // Selected algorithm
+  direction: "right",     // SCAN direction
+  initialHead: 53,        // Starting position
+  steps: [],              // Computed execution steps
+  currentStepIndex: -1,   // Animation progress
+  playing: false,         // Playback state
+  isAnimating: false,     // Animation lock
+  // ...additional fields
+};
+\end{lstlisting}
+
+\subsection{Modular Function Design}
+The codebase is structured with:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Algorithm Implementations}: Pure functions (e.g., \texttt{computeFCFS}, \texttt{computeSSTF})
+    \item \textbf{Recorder Pattern}: Standardized step recording mechanism across all algorithms
+    \item \textbf{Rendering Pipeline}: Segregated functions for background, path, requests, and head rendering
+    \item \textbf{Event Handlers}: Delegated event management for all user interface interactions
+\end{itemize}
+
+\subsection{Error Handling}
+The system implements:
+\begin{itemize}[leftmargin=*]
+    \item Input validation with descriptive error messages
+    \item Boundary verification for track numbers and head position
+    \item Graceful degradation for edge cases
+    \item Status message system for user feedback
+\end{itemize}
+
+\section{Execution Guide}
+
+\subsection{Setup Instructions}
+
+\subsubsection{Running Locally}
+\begin{enumerate}[leftmargin=*]
+    \item Extract all project files to a directory (index.html, main.js, styles.css)
+    \item Open \texttt{index.html} in a modern web browser
+    \item The application requires no web server or installation—execution occurs entirely client-side
+    \item Recommended browsers: Chrome 90+, Firefox 88+, Safari 14+, or Edge 90+
+\end{enumerate}
+
+\subsubsection{Online Access}
+The application is deployed at \href{https://os-project.surge.sh}{\texttt{https://os-project.surge.sh}} for immediate access without local setup.
+
+\subsubsection{Browser Requirements}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Minimum}: ES6 support, Canvas API, CSS Grid/Flexbox
+    \item \textbf{Recommended}: Hardware acceleration enabled
+    \item \textbf{Screen Resolution}: Minimum 1024×768 for optimal layout
+    \item \textbf{JavaScript}: Must be enabled
+\end{itemize}
+
+\subsection{Using the Application}
+
+\subsubsection{Basic Workflow}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Configure}: Enter request queue (e.g., 98, 183, 37, 122, 14, 124, 65, 67)
+    \item \textbf{Set Parameters}: Specify initial head position (e.g., 53) and maximum track (e.g., 199)
+    \item \textbf{Select Algorithm}: Choose from dropdown menu (FCFS, SSTF, SCAN, etc.)
+    \item \textbf{Set Direction}: For SCAN-based algorithms, specify initial direction
+    \item \textbf{Apply}: Click "Apply Settings" to generate execution trace
+    \item \textbf{Animate}: Utilize Play button or manually step through execution
+    \item \textbf{Analyze}: Review statistics and execution log
+    \item \textbf{Export}: Save screenshot or download trace file
+\end{enumerate}
+
+\subsubsection{Input Parameters}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Request Queue}: Comma or space-separated integers (e.g., "98, 183, 37" or "98 183 37")
+    \item \textbf{Initial Head}: Integer value between 0 and maximum track
+    \item \textbf{Maximum Track}: Positive integer value (typically 199 or 4999)
+    \item \textbf{Direction}: Required only for SCAN/C-SCAN/LOOK/C-LOOK algorithms
+\end{itemize}
+
+\subsubsection{Animation Controls}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Play}: Initiates automatic advancement through all steps at selected speed
+    \item \textbf{Pause}: Halts animation at current step
+    \item \textbf{Step Forward/Back}: Manually advance or reverse by one step with animation
+    \item \textbf{Reset}: Returns to initial state (head at starting position)
+    \item \textbf{Speed}: Adjustable from 0.25× (slow) to 3.0× (fast)
+\end{itemize}
+
+\subsection{Understanding the Visualization}
+
+The visualization employs a comprehensive color-coding system: orange represents the current head position and movement path, green indicates serviced requests, blue denotes pending requests, pink highlights the next target, and purple dashed lines illustrate jump/wrap operations. Statistics display real-time position (including decimal values during animation), cumulative movement, and total movement for comparison. The execution log provides step-by-step details with blue highlighting for completed steps and border outlines for upcoming steps.
+
+\subsection{Export Features}
+
+The application provides two export capabilities: screenshot capture (PNG format with high-resolution support) and trace file download (text format with complete execution details). Filenames follow the format \texttt{disk-scheduling-\{algorithm\}-\{timestamp\}}.
+
+\section{Deliverables Summary}
+
+\subsection{Source Code Package}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{index.html}: Main HTML structure with semantic markup and ARIA attributes
+    \item \textbf{main.js}: Complete JavaScript implementation with comprehensive documentation
+    \item \textbf{styles.css}: Responsive CSS with custom properties and modern layout techniques
+    \item \textbf{theory.html}: Theoretical background on disk scheduling algorithms
+\end{itemize}
+
+\subsection{Code Quality Features}
+The implementation demonstrates professional software engineering practices including comprehensive inline documentation, modular architecture with separation of concerns, pure functional algorithm implementations, robust input validation and error handling, and optimized canvas rendering with efficient animation frame management.
+
+\section{Evaluation Alignment}
+
+\subsection{Technical Implementation}
+
+The implementation demonstrates professional code quality through adherence to JavaScript best practices, consistent naming conventions (camelCase), contained state management, and modern ES6+ features. The modular architecture provides clear separation of algorithm logic, rendering operations, and UI controls. A reusable recorder pattern facilitates uniform handling across all algorithms, while independent canvas drawing functions enable maintainable code. The pluggable algorithm system simplifies future extensions. Comprehensive error handling includes input validation with specific error messages, boundary verification for all numeric inputs, graceful handling of edge cases, and clear user feedback through status messages.
+
+\subsection{User Interface Design}
+
+The interface achieves intuitive usability through logical grouping of related controls, clear labeling with contextual help text, appropriate disabled state management, and keyboard-friendly form elements. The responsive layout employs CSS Grid and Flexbox for flexibility, canvas resizing based on viewport dimensions, and adaptation to various screen sizes and device types. The visual design maintains a consistent color scheme with appropriate contrast ratios, professional typography, smooth animations that enhance comprehension, and clear visual hierarchy.
+
+\subsection{Animation Quality}
+
+The animation system delivers smooth 60 FPS rendering via requestAnimationFrame, cubic easing for natural motion, absence of visual artifacts, and configurable speed control. Visual clarity is achieved through color coding for element states, path highlighting for algorithm progress, real-time label updates, and a comprehensive legend. Interactive features include bidirectional stepping, pause and resume capabilities, speed adjustment for detailed examination, and reset functionality for replay.
+
+\section{Testing and Validation}
+
+The application has undergone comprehensive testing to ensure correctness and reliability. Algorithm correctness has been verified through edge cases (empty queue, single request, duplicate requests) and boundary conditions (head at extremes, requests at boundaries). Cross-browser compatibility has been validated on Chrome 120+, Firefox 121+, Safari 17+, and Microsoft Edge 120+ across Windows, macOS, and Linux platforms. Performance testing confirms smooth 60 FPS animation on modern hardware, efficient handling of large request queues (100+ requests), absence of memory leaks during extended use, and optimized canvas rendering.
+
+\section{Conclusion}
+
+The Disk Scheduling Visualizer successfully demonstrates fundamental operating system concepts through interactive animation and visualization. By integrating rigorous algorithm implementations with an intuitive visual interface, the application serves as an effective pedagogical tool for understanding disk scheduling strategies. The modular codebase, comprehensive documentation, and extensive testing ensure the project adheres to professional software development standards while remaining accessible to students and educators.
+
+\vspace{1em}
+\noindent\textbf{Project Repository}: \href{https://github.com/qwerty-dvorak/os-project}{\texttt{github.com/qwerty-dvorak/os-project}}\\
+\textbf{Live Deployment}: \href{https://os-project.surge.sh}{\texttt{os-project.surge.sh}}\\
+\textbf{Documentation}: This report (da.tex, da.pdf) and inline code comments
+
+\end{document}

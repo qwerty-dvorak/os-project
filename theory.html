@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disk Scheduling — Theory and Pseudocode</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Disk Scheduling: Theory and Pseudocode</h1>
+        <p class="tagline">
+          A concise, formal overview of common disk scheduling algorithms, their properties,
+          and implementation guidance with accompanying pseudocode.
+        </p>
+      </div>
+      <nav class="header-nav">
+       <a href="index.html" class="nav-link">Home</a>
+      </nav>
+    </header>
+
+    <main class="app-shell app-shell--reading">
+      <div class="theory-content">
+        <section class="theory-section">
+          <h2>Introduction</h2>
+          <p>
+            Disk scheduling algorithms determine the order in which pending I/O requests
+            are serviced by the disk head. Proper scheduling reduces the total head movement,
+            lowers average response time, and improves overall I/O throughput.
+          </p>
+          <p>
+            Key terminology:
+          </p>
+           <ul>
+             <li><strong>Track:</strong> A circular path on the disk where data is stored</li>
+             <li><strong>Seek Time:</strong> Time taken by the disk arm to move to the target track</li>
+             <li><strong>Head:</strong> The read/write component that accesses data on tracks</li>
+             <li><strong>Request Queue:</strong> List of tracks waiting to be serviced</li>
+           </ul>
+         </section>
+ 
+         <section class="theory-section">
+          <h2>FCFS (First-Come, First-Served)</h2>
+          <p>
+            FCFS services requests strictly in arrival order. This algorithm is simple
+            and fair but does not attempt to reduce head movement or average response time.
+          </p>
+          
+          <div class="algo-card">
+            <h4>Advantages</h4>
+            <ul>
+              <li>Simple and fair</li>
+              <li>No starvation</li>
+              <li>Easy to implement</li>
+            </ul>
+          </div>
+
+          <div class="algo-card">
+            <h4>Disadvantages</h4>
+            <ul>
+              <li>High seek time</li>
+              <li>Poor performance for large request queues</li>
+              <li>No optimization of disk arm movement</li>
+            </ul>
+          </div>
+
+          <h3>Pseudocode (Python)</h3>
+          <div class="pseudocode">
+            <pre>def fcfs(requests, initial_head):
+    """
+    First-Come, First-Served disk scheduling
+    
+    Args:
+        requests: List of track numbers to service
+        initial_head: Starting position of disk head
+    
+    Returns:
+        sequence: Order of service
+        total_movement: Total head movement
+    """
+    sequence = []
+    current_head = initial_head
+    total_movement = 0
+    
+    for request in requests:
+        # Move to next request in order
+        movement = abs(request - current_head)
+        total_movement += movement
+        current_head = request
+        sequence.append(request)
+    
+    return sequence, total_movement</pre>
+          </div>
+          
+          <div class="complexity">
+            <strong>Time Complexity:</strong> O(n) | <strong>Space Complexity:</strong> O(1)
+          </div>
+        </section>
+ 
+         <section class="theory-section">
+          <h2>SSTF (Shortest Seek Time First)</h2>
+          <p>
+            SSTF selects the pending request nearest to the current head position. While this
+            reduces immediate seek distance, it may cause starvation for distant requests.
+          </p>
+          
+          <div class="algo-card">
+            <h4>Advantages</h4>
+            <ul>
+              <li>Better average response time than FCFS</li>
+              <li>Reduces total seek time</li>
+              <li>Better throughput</li>
+            </ul>
+          </div>
+
+          <div class="algo-card">
+            <h4>Disadvantages</h4>
+            <ul>
+              <li>Possibility of starvation</li>
+              <li>Not optimal for all scenarios</li>
+              <li>Overhead of finding nearest request</li>
+            </ul>
+          </div>
+
+          <h3>Pseudocode (Python)</h3>
+          <div class="pseudocode">
+            <pre>def sstf(requests, initial_head):
+    """
+    Shortest Seek Time First disk scheduling
+    """
+    sequence = []
+    remaining = requests.copy()
+    current_head = initial_head
+    total_movement = 0
+    
+    while remaining:
+        # Find closest request
+        closest = min(remaining, key=lambda x: abs(x - current_head))
+        
+        # Move to closest request
+        movement = abs(closest - current_head)
+        total_movement += movement
+        current_head = closest
+        sequence.append(closest)
+        remaining.remove(closest)
+    
+    return sequence, total_movement</pre>
+          </div>
+          
+          <div class="complexity">
+            <strong>Time Complexity:</strong> O(n²) | <strong>Space Complexity:</strong> O(n)
+          </div>
+        </section>
+ 
+         <section class="theory-section">
+          <h2>SCAN (Elevator)</h2>
+          <p>
+            SCAN moves the head in a fixed direction, servicing requests along the way;
+            upon reaching the end, it reverses direction and continues. This provides more
+            uniform wait times compared to purely greedy approaches.
+          </p>
+          
+          <div class="algo-card">
+            <h4>Advantages</h4>
+            <ul>
+              <li>No starvation</li>
+              <li>Better than FCFS and SSTF</li>
+              <li>More uniform wait times</li>
+            </ul>
+          </div>
+
+          <div class="algo-card">
+            <h4>Disadvantages</h4>
+            <ul>
+              <li>Requests at middle tracks are favored</li>
+              <li>Long waiting time for requests at the ends</li>
+            </ul>
+          </div>
+
+          <h3>Pseudocode (Python)</h3>
+          <div class="pseudocode">
+            <pre>def scan(requests, initial_head, direction, max_track):
+    """
+    SCAN (Elevator) disk scheduling
+    
+    Args:
+        direction: 'left' (towards 0) or 'right' (towards max)
+    """
+    sequence = []
+    remaining = sorted(requests)
+    current_head = initial_head
+    total_movement = 0
+    
+    # Split requests into left and right
+    left = [r for r in remaining if r < current_head]
+    right = [r for r in remaining if r >= current_head]
+    
+    if direction == 'left':
+        # Service left side, go to track 0, then right side
+        left.reverse()
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Move to track 0 if not already there
+        if current_head != 0:
+            total_movement += current_head
+            current_head = 0
+        
+        # Service right side
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    else:  # direction == 'right'
+        # Service right side, go to max_track, then left side
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Move to max track
+        if current_head != max_track:
+            total_movement += max_track - current_head
+            current_head = max_track
+        
+        # Service left side
+        left.reverse()
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    
+    return sequence, total_movement</pre>
+          </div>
+          
+          <div class="complexity">
+            <strong>Time Complexity:</strong> O(n log n) | <strong>Space Complexity:</strong> O(n)
+          </div>
+        </section>
+ 
+         <section class="theory-section">
+          <h2>C-SCAN (Circular SCAN)</h2>
+          <p>
+            C-SCAN is a variant of SCAN that treats the disk as circular: the head moves in a
+            single direction servicing requests; on reaching the end, it returns to the start
+            without servicing on the return sweep. This yields more uniform wait times.
+          </p>
+          
+          <div class="algo-card">
+            <h4>Advantages</h4>
+            <ul>
+              <li>More uniform wait time than SCAN</li>
+              <li>No starvation</li>
+              <li>Better for heavy load systems</li>
+            </ul>
+          </div>
+
+          <div class="algo-card">
+            <h4>Disadvantages</h4>
+            <ul>
+              <li>Higher seek time than SCAN</li>
+              <li>Wastes movement on the return trip</li>
+            </ul>
+          </div>
+
+          <h3>Pseudocode (Python)</h3>
+          <div class="pseudocode">
+            <pre>def cscan(requests, initial_head, direction, max_track):
+    """
+    C-SCAN (Circular SCAN) disk scheduling
+    """
+    sequence = []
+    remaining = sorted(requests)
+    current_head = initial_head
+    total_movement = 0
+    
+    # Split requests
+    left = [r for r in remaining if r < current_head]
+    right = [r for r in remaining if r >= current_head]
+    
+    if direction == 'left':
+        # Service left to track 0
+        left.reverse()
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Jump to max_track, then service from there
+        if current_head != 0:
+            total_movement += current_head
+        total_movement += max_track  # Jump
+        current_head = max_track
+        
+        # Service right side
+        right.reverse()
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    else:  # direction == 'right'
+        # Service right to max_track
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Jump to track 0, then service from there
+        total_movement += max_track - current_head
+        total_movement += max_track  # Jump
+        current_head = 0
+        
+        # Service left side
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    
+    return sequence, total_movement</pre>
+          </div>
+          
+          <div class="complexity">
+            <strong>Time Complexity:</strong> O(n log n) | <strong>Space Complexity:</strong> O(n)
+          </div>
+        </section>
+ 
+         <section class="theory-section">
+          <h2>LOOK</h2>
+          <p>
+            LOOK is an optimization of SCAN: the head only travels as far as the outermost
+            pending request in the current direction before reversing, avoiding unnecessary
+            traversal of empty tracks.
+          </p>
+          
+          <div class="algo-card">
+            <h4>Advantages</h4>
+            <ul>
+              <li>More efficient than SCAN</li>
+              <li>Avoids unnecessary movement</li>
+              <li>Better performance</li>
+            </ul>
+          </div>
+
+          <h3>Pseudocode (Python)</h3>
+          <div class="pseudocode">
+            <pre>def look(requests, initial_head, direction):
+    """
+    LOOK disk scheduling (optimized SCAN)
+    """
+    sequence = []
+    remaining = sorted(requests)
+    current_head = initial_head
+    total_movement = 0
+    
+    # Split requests
+    left = [r for r in remaining if r < current_head]
+    right = [r for r in remaining if r >= current_head]
+    
+    if direction == 'left':
+        # Service left side (no need to go to track 0)
+        left.reverse()
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Then service right side
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    else:  # direction == 'right'
+        # Service right side (no need to go to max_track)
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Then service left side
+        left.reverse()
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    
+    return sequence, total_movement</pre>
+          </div>
+          
+          <div class="complexity">
+            <strong>Time Complexity:</strong> O(n log n) | <strong>Space Complexity:</strong> O(n)
+          </div>
+        </section>
+ 
+         <section class="theory-section">
+          <h2>C-LOOK (Circular LOOK)</h2>
+          <p>
+            C-LOOK combines the circular behavior of C-SCAN with the bounded travel of LOOK:
+            the head moves in one direction to the last request, then jumps to the first
+            request on the opposite side and continues servicing.
+          </p>
+          
+          <div class="algo-card">
+            <h4>Advantages</h4>
+            <ul>
+              <li>Most efficient circular algorithm</li>
+              <li>Uniform wait time</li>
+              <li>No unnecessary movement</li>
+            </ul>
+          </div>
+
+          <h3>Pseudocode (Python)</h3>
+          <div class="pseudocode">
+            <pre>def clook(requests, initial_head, direction):
+    """
+    C-LOOK (Circular LOOK) disk scheduling
+    """
+    sequence = []
+    remaining = sorted(requests)
+    current_head = initial_head
+    total_movement = 0
+    
+    # Split requests
+    left = [r for r in remaining if r < current_head]
+    right = [r for r in remaining if r >= current_head]
+    
+    if direction == 'left':
+        # Service left side
+        left.reverse()
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Jump to rightmost request
+        if right:
+            jump_to = right[-1]
+            total_movement += abs(jump_to - current_head)
+            current_head = jump_to
+            sequence.append(jump_to)
+            right.pop()
+        
+        # Service remaining right side
+        right.reverse()
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    else:  # direction == 'right'
+        # Service right side
+        for req in right:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+        
+        # Jump to leftmost request
+        if left:
+            jump_to = left[0]
+            total_movement += abs(jump_to - current_head)
+            current_head = jump_to
+            sequence.append(jump_to)
+            left.pop(0)
+        
+        # Service remaining left side
+        for req in left:
+            total_movement += abs(req - current_head)
+            current_head = req
+            sequence.append(req)
+    
+    return sequence, total_movement</pre>
+          </div>
+          
+          <div class="complexity">
+            <strong>Time Complexity:</strong> O(n log n) | <strong>Space Complexity:</strong> O(n)
+          </div>
+        </section>
+ 
+         <section class="theory-section">
+          <h2>Comparison Summary</h2>
+          <p>
+            A concise comparison of the algorithms and their typical trade-offs:
+          </p>
+           <ul>
+             <li><strong>FCFS:</strong> Simple but inefficient; high seek time</li>
+             <li><strong>SSTF:</strong> Greedy approach; can cause starvation</li>
+             <li><strong>SCAN:</strong> Fair and efficient; elevator-like movement</li>
+             <li><strong>C-SCAN:</strong> More uniform wait time than SCAN</li>
+             <li><strong>LOOK:</strong> Optimized SCAN; best for most real-world scenarios</li>
+             <li><strong>C-LOOK:</strong> Optimized C-SCAN; best for heavy load with uniform service</li>
+           </ul>
+          <p>
+            The appropriate algorithm depends on workload characteristics (e.g., request distribution
+            and arrival patterns) and system objectives (minimizing average response time, 
+            avoiding starvation, or ensuring fairness). Use the pseudocode provided as a basis for
+            implementation and experimentation.
+          </p>
+         </section>
+       </div>
+     </main>
+ 
+     <footer class="app-footer">
+      <span>Runs entirely in your browser. No server required.</span>
+     </footer>
+   </body>
+ </html>
